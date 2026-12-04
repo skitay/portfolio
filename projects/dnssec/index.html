@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Personal domains with DNSSEC — Sam Kitay</title>
+<meta name="description" content="How I set up samkitay.com and samkitay.dev with Porkbun, Cloudflare DNS and end-to-end DNSSEC.">
+<meta property="og:title" content="Personal domains with DNSSEC — Sam Kitay">
+<meta property="og:description" content="How I set up samkitay.com and samkitay.dev with Porkbun, Cloudflare DNS and end-to-end DNSSEC.">
+<meta property="og:url" content="https://samkitay.com/projects/dnssec/">
+<meta property="og:type" content="article">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="/css/site.css">
+</head>
+<body>
+
+<header class="site-header">
+  <nav class="wrap" aria-label="Main">
+    <a class="brand" href="/">Sam Kitay</a>
+    <a class="back-top" href="/#projects">← Back to portfolio</a>
+  </nav>
+</header>
+
+<main class="wrap-narrow">
+
+  <section class="wu-hero">
+    <p class="kicker">Project write-up</p>
+    <h1>Personal domains with DNSSEC</h1>
+    <p class="lede">Setting up samkitay.com and samkitay.dev the way I'd want a client's domains set up: registrar and DNS kept separate, a clean zone, and signed records.</p>
+    <div class="tags"><span>Porkbun</span><span>Cloudflare DNS</span><span>DNSSEC</span></div>
+  </section>
+
+  <section class="wu-section first">
+    <h2>Goal</h2>
+    <p class="big">I needed a professional domain for this portfolio, and a second domain for my homelab. I also wanted hands-on practice with DNS concepts, record types and DNSSEC.</p>
+  </section>
+
+  <section class="wu-section">
+    <h2>Setup</h2>
+    <div class="flow" role="img" aria-label="Porkbun registers the domains and sends NS and DS records to the .com and .dev registries, which delegate to Cloudflare. Cloudflare hosts the records and signs the zone.">
+      <div><p class="eyebrow">Registrar</p><p class="name">Porkbun</p><p class="desc">Owns the registration, submits NS and DS</p></div>
+      <div><p class="eyebrow">Registry</p><p class="name">.com / .dev</p><p class="desc">Publishes the delegation and DS record</p></div>
+      <div class="key"><p class="eyebrow">Authoritative DNS</p><p class="name">Cloudflare</p><p class="desc">Hosts the records and signs the zone</p></div>
+    </div>
+    <ul>
+      <li><strong>samkitay.com:</strong> public, for this portfolio and email.</li>
+      <li><strong>samkitay.dev:</strong> internal homelab services only, with no public records for them.</li>
+    </ul>
+  </section>
+
+  <section class="wu-section">
+    <h2>What I did, and why</h2>
+    <ol>
+      <li><strong>Registered at Porkbun, not Cloudflare Registrar.</strong> Cloudflare Registrar requires its own nameservers. Keeping the registrar separate means I can move DNS to another provider later without touching the registration.</li>
+      <li><strong>Delegated DNS to Cloudflare by hand.</strong> Porkbun offers a one-click integration, but changing the nameservers myself let me see each step of the delegation and avoided granting one account access to the other.</li>
+      <li><strong>Started from a clean zone.</strong> Cloudflare's import found 10 records for samkitay.com: parking A records, a wildcard CNAME, Porkbun mail forwarding (MX and SPF) and two stale _acme-challenge tokens. I deleted all of them so the zone holds only records I add on purpose.</li>
+      <li><strong>Enabled DNSSEC on both domains.</strong> Once Cloudflare was authoritative, I entered its DS record at Porkbun as DS data (algorithm 13, digest type 2), completing the chain of trust from the registry down.</li>
+      <li><strong>Separated public and internal use.</strong> Lab names will exist only on my internal resolver, and the API token the lab will use for certificates is scoped to the .dev zone alone.</li>
+    </ol>
+  </section>
+
+  <section class="wu-section">
+    <h2>Gotchas and how I handled them</h2>
+    <div class="gotcha">
+      <h3>The wildcard record</h3>
+      <p>The default *.samkitay.com CNAME would have answered for any subdomain, including typos and names I never meant to publish. That makes missing records hard to spot, so it was the first thing I removed.</p>
+    </div>
+    <div class="gotcha">
+      <h3>A certificate I didn't ask for</h3>
+      <p>Porkbun had issued a Let's Encrypt wildcard certificate for its parking page, with auto-renew locked on. Without DNS control it can't renew, so I will let it expire instead of revoking it, since revocation is meant for compromised keys.</p>
+    </div>
+  </section>
+
+  <section class="wu-section">
+    <h2>Lessons</h2>
+    <ul>
+      <li>Where a domain is registered and where its DNS is hosted are separate decisions, and keeping them separate keeps options open.</li>
+      <li>Default records deserve the same review as anything I add myself.</li>
+    </ul>
+  </section>
+
+  <section class="wu-section">
+    <h2>Next steps</h2>
+    <ul>
+      <li>Email on samkitay.com with SPF, DKIM and DMARC.</li>
+      <li>CAA records limiting certificate issuance to Let's Encrypt.</li>
+      <li>Records that block email spoofing from samkitay.dev.</li>
+    </ul>
+  </section>
+
+  <section class="wu-end">
+    <a href="/#projects">← Back to portfolio</a>
+  </section>
+
+</main>
+
+</body>
+</html>

@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Self-hosted DNS with AdGuard Home — Sam Kitay</title>
+<meta name="description" content="How I run AdGuard Home on an Ubuntu VM to filter DNS for my home network, with encrypted lookups to Quad9.">
+<meta property="og:title" content="Self-hosted DNS with AdGuard Home — Sam Kitay">
+<meta property="og:description" content="How I run AdGuard Home on an Ubuntu VM to filter DNS for my home network, with encrypted lookups to Quad9.">
+<meta property="og:url" content="https://samkitay.com/projects/adguard/">
+<meta property="og:type" content="article">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="/css/site.css">
+</head>
+<body>
+
+<header class="site-header">
+  <nav class="wrap" aria-label="Main">
+    <a class="brand" href="/">Sam Kitay</a>
+    <a class="back-top" href="/#projects">← Back to portfolio</a>
+  </nav>
+</header>
+
+<main class="wrap-narrow">
+
+  <section class="wu-hero">
+    <p class="kicker">Project write-up</p>
+    <h1>Self-hosted DNS with AdGuard Home</h1>
+    <p class="lede">A DNS server I run myself, so every device on my main network gets ad, tracker and threat blocking, and my homelab gets a place for internal names.</p>
+    <div class="tags"><span>AdGuard Home</span><span>Ubuntu</span><span>NodeWeaver</span><span>DNS-over-HTTPS</span><span>Quad9</span></div>
+  </section>
+
+  <section class="wu-section first">
+    <h2>Goal</h2>
+    <p class="big">I wanted ads, trackers and known threats blocked for every device on my main network without installing anything on the devices themselves. I also needed a DNS server I control, so my homelab services can have internal names.</p>
+  </section>
+
+  <section class="wu-section">
+    <h2>Setup</h2>
+    <div class="flow" role="img" aria-label="Devices on the main network get AdGuard Home's address from the router. AdGuard Home runs in an Ubuntu VM on NodeWeaver, filters queries with blocklists and sends the rest to Quad9 over DNS-over-HTTPS, with 1.1.1.1 as a fallback.">
+      <div><p class="eyebrow">Clients</p><p class="name">Main network</p><p class="desc">Every device, no per-device setup</p></div>
+      <div><p class="eyebrow">DHCP</p><p class="name">Router</p><p class="desc">Hands out AdGuard Home as the DNS server</p></div>
+      <div class="key"><p class="eyebrow">Filtering</p><p class="name">AdGuard Home</p><p class="desc">Ubuntu VM on NodeWeaver, three blocklists</p></div>
+      <div><p class="eyebrow">Upstream</p><p class="name">Quad9 (DoH)</p><p class="desc">Encrypted, with 1.1.1.1 as fallback</p></div>
+    </div>
+    <p>The guest network doesn't use it.</p>
+  </section>
+
+  <section class="wu-section">
+    <h2>What I did, and why</h2>
+    <ol>
+      <li><strong>Gave DNS its own VM.</strong> AdGuard Home runs on Ubuntu in a dedicated virtual machine on my NodeWeaver homelab, independent of my other lab services.</li>
+      <li><strong>Reserved its IP address.</strong> A DHCP reservation keeps the VM's address from changing, so the router can always hand it out as the network's DNS server.</li>
+      <li><strong>Pointed the router's DHCP at it.</strong> Every device on the main network picks it up automatically, with nothing to configure on phones, laptops or smart devices.</li>
+      <li><strong>Kept the guest network off it.</strong> Guests stay separate from my homelab, and if a blocklist ever causes problems, visitors aren't affected.</li>
+      <li><strong>Chose three complementary blocklists.</strong> HaGeZi Pro covers ads and tracking, HaGeZi Threat Intelligence Feeds covers malware and phishing, and OISD Big adds broad, well-maintained coverage with few false positives.</li>
+      <li><strong>Encrypted the upstream.</strong> Queries leave my network as DNS-over-HTTPS to Quad9, so my ISP can't read or tamper with them.</li>
+      <li><strong>Used Quad9's unfiltered service on purpose.</strong> I chose the variant without Quad9's own threat blocking, so every block happens in AdGuard Home, where I can see it in the query log and allowlist it if needed. Quad9 still validates DNSSEC.</li>
+      <li><strong>Set a fallback inside AdGuard, not on the router.</strong> 1.1.1.1 is configured as AdGuard Home's fallback, used only if Quad9 can't be reached. Devices treat a second DNS server from the router as an equal choice, which would let some lookups skip filtering.</li>
+    </ol>
+  </section>
+
+  <section class="wu-section">
+    <h2>Results</h2>
+    <div class="stats">
+      <div class="stat"><p class="num">24%</p><p class="what">of DNS queries blocked, per the AdGuard Home dashboard</p></div>
+      <div class="stat"><p class="num">0</p><p class="what">false positives so far that needed allowlisting</p></div>
+    </div>
+  </section>
+
+  <section class="wu-section">
+    <h2>Lessons</h2>
+    <ul>
+      <li>Where a backup DNS server lives matters. On the router it becomes a way around filtering; inside AdGuard it only covers upstream outages.</li>
+      <li>Public resolvers come in several variants. Knowing what each one does, and doesn't, block lets me decide where filtering should happen.</li>
+    </ul>
+  </section>
+
+  <section class="wu-section">
+    <h2>Next steps</h2>
+    <ul>
+      <li>Split-horizon DNS: a wildcard rewrite so *.samkitay.dev resolves to my reverse proxy, only inside my network.</li>
+      <li>A Caddy reverse proxy with one wildcard certificate for those lab services.</li>
+    </ul>
+  </section>
+
+  <section class="wu-end">
+    <a href="/#projects">← Back to portfolio</a>
+  </section>
+
+</main>
+
+</body>
+</html>

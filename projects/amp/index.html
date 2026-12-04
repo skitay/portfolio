@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Game server hosting with AMP — Sam Kitay</title>
+<meta name="description" content="How I host modded Minecraft servers with CubeCoders AMP on an Ubuntu Server VM, reachable through a playit.gg tunnel.">
+<meta property="og:title" content="Game server hosting with AMP — Sam Kitay">
+<meta property="og:description" content="How I host modded Minecraft servers with CubeCoders AMP on an Ubuntu Server VM, reachable through a playit.gg tunnel.">
+<meta property="og:url" content="https://samkitay.com/projects/amp/">
+<meta property="og:type" content="article">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="/css/site.css">
+</head>
+<body>
+
+<header class="site-header">
+  <nav class="wrap" aria-label="Main">
+    <a class="brand" href="/">Sam Kitay</a>
+    <a class="back-top" href="/#projects">← Back to portfolio</a>
+  </nav>
+</header>
+
+<main class="wrap-narrow">
+
+  <section class="wu-hero">
+    <p class="kicker">Project write-up</p>
+    <h1>Game server hosting with AMP</h1>
+    <p class="lede">Modded Minecraft servers for me and my friends, run like a small production service: its own VM, a management panel, daily backups and no open ports on my home network.</p>
+    <div class="tags"><span>CubeCoders AMP</span><span>Ubuntu</span><span>NodeWeaver</span><span>playit.gg</span><span>Minecraft</span></div>
+  </section>
+
+  <section class="wu-section first">
+    <h2>Goal</h2>
+    <p class="big">My friends and I wanted our own servers for Minecraft modpacks, hosted in my homelab, without exposing my home network to the internet.</p>
+  </section>
+
+  <section class="wu-section">
+    <h2>Setup</h2>
+    <div class="flow" role="img" aria-label="Friends connect through a playit.gg tunnel to an agent on the game server VM. AMP runs on Ubuntu Server in that VM on NodeWeaver and manages the Minecraft modpack servers.">
+      <div><p class="eyebrow">Players</p><p class="name">Friends</p><p class="desc">Connect to a playit.gg address, not my home IP</p></div>
+      <div><p class="eyebrow">Tunnel</p><p class="name">playit.gg</p><p class="desc">Agent on the VM connects outbound</p></div>
+      <div class="key"><p class="eyebrow">Management</p><p class="name">CubeCoders AMP</p><p class="desc">Ubuntu Server VM on NodeWeaver</p></div>
+      <div><p class="eyebrow">Servers</p><p class="name">Minecraft</p><p class="desc">Modpack instances, backed up daily</p></div>
+    </div>
+    <div class="specs">
+      <p><strong>16 GB</strong> RAM</p>
+      <p><strong>6</strong> vCPUs</p>
+      <p><strong>128 GB</strong> storage</p>
+    </div>
+  </section>
+
+  <section class="wu-section">
+    <h2>What I did, and why</h2>
+    <ol>
+      <li><strong>Gave the game servers their own VM.</strong> Modded Minecraft is demanding, so a dedicated Ubuntu Server VM keeps it from competing with my DNS server and other lab services.</li>
+      <li><strong>Sized it for modpacks.</strong> Modpacks need far more memory than vanilla Minecraft, so I allocated 16 GB of RAM and 6 vCPUs, with 128 GB of storage for worlds, mods and backups.</li>
+      <li><strong>Managed everything through AMP.</strong> CubeCoders AMP lets me create, update and schedule tasks for server instances from one web panel, instead of maintaining each server by hand.</li>
+      <li><strong>Used a playit.gg tunnel instead of port forwarding.</strong> The playit.gg agent on the VM makes an outbound connection, so friends can join without any open ports on my router and without seeing my home IP address.</li>
+      <li><strong>Scheduled daily backups.</strong> AMP backs up the servers every day at 7 AM, so the most we'd lose is a day of progress.</li>
+      <li><strong>Kept a copy off the VM.</strong> Once a week I copy the latest backup to my main computer, so a failed VM or disk can't take out the servers and their backups together. Once a month I delete the oldest backup to keep storage in check.</li>
+    </ol>
+  </section>
+
+  <section class="wu-end">
+    <a href="/#projects">← Back to portfolio</a>
+  </section>
+
+</main>
+
+</body>
+</html>
